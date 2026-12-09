@@ -138,13 +138,25 @@ if meta_path:
     df = df.drop_duplicates(subset=[id_col], keep="first")
     for _, row in df.iterrows():
         meta[row[id_col]] = row
-lab_present, date_present = LAB_FIELD in meta_columns, DATE_FIELD in meta_columns
+# A user metadata file is not guaranteed to spell its headers in upper case ('Host', 'clade'),
+# so every field this module reads is matched case-insensitively, spaces and '_' alike, and the
+# file's own spelling is what is then indexed.
+def meta_field(field):
+    # The metadata column that holds FIELD, whatever its case, or None if there is none.
+    wanted = field.upper().replace(" ", "_")
+    for c in meta_columns:
+        if str(c).upper().replace(" ", "_") == wanted:
+            return c
+    return None
+
+lab_present, date_present = meta_field(LAB_FIELD) is not None, meta_field(DATE_FIELD) is not None
 
 def meta_value(tip, field):
     row = meta.get(tip)
-    if row is None or field not in row or pd.isna(row[field]):
+    column = meta_field(field)
+    if row is None or column is None or column not in row or pd.isna(row[column]):
         return None
-    value = str(row[field]).strip()
+    value = str(row[column]).strip()
     return value or None
 
 # --- Source group ---------------------------------------------------------------------------
@@ -177,11 +189,7 @@ def source_group(tip):
 if not meta_path:
     sources.append(["source_group", LAB_FIELD, "no", "no --metadata provided"])
 elif not lab_present:
-    note = f"metadata has no {LAB_FIELD} column"
-    near = [c for c in meta_columns if c.upper().replace(" ", "_") == LAB_FIELD]
-    if near:
-        note += f" (found '{near[0]}'; the pipeline reads {LAB_FIELD})"
-    sources.append(["source_group", LAB_FIELD, "no", note])
+    sources.append(["source_group", LAB_FIELD, "no", f"metadata has no {LAB_FIELD} column"])
 else:
     if lab_map_path:
         labs = [meta_value(t, LAB_FIELD) for t in tips if t in meta]
@@ -251,7 +259,7 @@ def plain(tip, field):
 for column, field in (("season", DATE_FIELD), ("age_group", AGE_FIELD), ("sex", SEX_FIELD)):
     if not meta_path:
         sources.append([column, field, "no", "no --metadata provided"])
-    elif field not in meta_columns:
+    elif meta_field(field) is None:
         sources.append([column, field, "no", f"metadata has no {field} column"])
     else:
         sources.append([column, field, "yes", "season starts in ISO week 40" if column == "season" else "raw values"])
@@ -274,7 +282,7 @@ extra = [(c, EXTRA_FIELDS.get(c, c.upper())) for c in spec_columns]
 for column, field in extra:
     if not meta_path:
         sources.append([column, field, "no", "no --metadata provided"])
-    elif field not in meta_columns:
+    elif meta_field(field) is None:
         sources.append([column, field, "no", f"metadata has no {field} column"])
     else:
         sources.append([column, field, "yes", "raw values"])
