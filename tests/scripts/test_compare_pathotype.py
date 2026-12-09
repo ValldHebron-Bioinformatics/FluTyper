@@ -84,5 +84,28 @@ class TestCompare(unittest.TestCase):
         self.assertEqual(row["agreement"], "only_cleavage")
 
 
+class TestIdNormalisation(unittest.TestCase):
+    """GISAID writes the bare number in its isolates export and the prefixed form elsewhere, so
+    both sides are keyed the same way: one isolate must stay one row, not split into two."""
+
+    def test_a_bare_accession_joins_its_prefixed_form(self):
+        cleavage = pandas.DataFrame([
+            {"ID": "20060001", "cleavage_motif": "PLREKRRKR/GLF", "pathotype_cleavage": "HPAI"}])
+        gisaid = pandas.DataFrame([
+            {"ID": "EPI_ISL_20060001", "PATHOGENICITY": "HPAI", "CLADE": "2.3.4.4b",
+             "GENOTYPE": "C.1"}])
+        out = compare(cleavage, NEXTCLADE.iloc[0:0], gisaid)
+        self.assertEqual(len(out), 1)
+        row = out.iloc[0]
+        self.assertEqual(row["ID"], "EPI_ISL_20060001")
+        self.assertEqual(row["agreement"], "agree")
+
+    def test_an_own_sample_id_is_not_given_an_accession_prefix(self):
+        cleavage = pandas.DataFrame([
+            {"ID": "25CR6244", "cleavage_motif": "RNVPQRETR/GLF", "pathotype_cleavage": "LPAI"}])
+        out = compare(cleavage, NEXTCLADE.iloc[0:0], GISAID.iloc[0:0])
+        self.assertEqual(out.iloc[0]["ID"], "25CR6244")
+
+
 if __name__ == "__main__":
     unittest.main()

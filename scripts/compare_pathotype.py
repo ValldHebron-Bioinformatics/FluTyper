@@ -19,6 +19,16 @@ import sys
 
 import pandas as pd
 
+def _key(raw):
+    """Join key for an ID: a bare accession ('20060005') becomes 'EPI_ISL_20060005'; an own
+    sample ID ('25CR6244') is left alone. The three tables are joined on this, because GISAID
+    writes the bare number in its isolates export and the prefixed form elsewhere: without it
+    the outer merge turns one isolate into two half-empty rows, counted as only_cleavage plus
+    only_gisaid instead of agreeing."""
+    text = str(raw).strip()
+    return f"EPI_ISL_{text}" if text.isdigit() else text
+
+
 AGREEMENT_COLUMNS = ["ID", "inferred_subtype", "cleavage_motif", "pathotype_cleavage",
                      "pathotype_nextclade", "pathotype_gisaid", "clade", "genotype",
                      "agreement"]
@@ -55,17 +65,17 @@ def _text(df, column):
 def compare(cleavage, nextclade, gisaid):
     """One row per isolate of the union of the three tables, with the three pathotypes."""
     left = pd.DataFrame({
-        "ID": _text(cleavage, _id_column(cleavage, "the cleavage table")),
+        "ID": _text(cleavage, _id_column(cleavage, "the cleavage table")).map(_key),
         "cleavage_motif": _text(cleavage, "cleavage_motif"),
         "pathotype_cleavage": _text(cleavage, "pathotype_cleavage"),
     })
     middle = pd.DataFrame({
-        "ID": _text(nextclade, _id_column(nextclade, "the inferred subtypes table")),
+        "ID": _text(nextclade, _id_column(nextclade, "the inferred subtypes table")).map(_key),
         "inferred_subtype": _text(nextclade, "inferred_subtype"),
         "pathotype_nextclade": _text(nextclade, "pathotype").str.upper(),
     })
     right = pd.DataFrame({
-        "ID": _text(gisaid, _id_column(gisaid, "the GISAID metadata")),
+        "ID": _text(gisaid, _id_column(gisaid, "the GISAID metadata")).map(_key),
         "pathotype_gisaid": _text(gisaid, "PATHOGENICITY").str.upper(),
         "clade": _text(gisaid, "CLADE"),
         "genotype": _text(gisaid, "GENOTYPE"),

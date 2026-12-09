@@ -97,8 +97,15 @@ def gisaid_record_id(header):
     return isolate_key(header.split("|")[0])
 
 
-def own_record_id(header):
-    return header.split("|")[0].split("_")[0]
+def own_record_id(header, sample_id=None):
+    """The sample ID of one of our own FASTA headers ('25CR6244_HA_...' -> '25CR6244').
+
+    A sample ID may itself contain '_' ('25CR_6244_HA_...'), so when the ID being looked for
+    is known it is matched as a prefix instead of cutting at the first '_'."""
+    first = header.split("|")[0].strip()
+    if sample_id and (first == sample_id or first.startswith(f"{sample_id}_")):
+        return sample_id
+    return first.split("_")[0]
 
 
 def read_fasta_by_id(path, key_fn, wanted=None):
@@ -123,6 +130,9 @@ def build_all(gisaid_meta, cleavage_csv, gisaid_fasta, own_fasta, own_meta, focu
     meta_id = _id_column(meta, gisaid_meta)
     if meta_id != "ID":
         meta = meta.rename(columns={meta_id: "ID"})
+    # The FASTA records are keyed with the prefixed accession, so the metadata IDs go through the
+    # same normalisation: a bare accession in the export would otherwise never find its sequence.
+    meta["ID"] = meta["ID"].map(_key)
     for col in META_COLUMNS:
         if col not in meta.columns:
             meta[col] = ""
@@ -149,7 +159,8 @@ def build_all(gisaid_meta, cleavage_csv, gisaid_fasta, own_fasta, own_meta, focu
 
     # Focus sample: its own records and its own metadata row, with the pathotype FluTyper
     # called for it. It is the sample under investigation, so it is in every dataset.
-    focus_records = read_fasta_by_id(own_fasta, own_record_id, {focus_id}).get(focus_id)
+    focus_records = read_fasta_by_id(
+        own_fasta, lambda h: own_record_id(h, focus_id), {focus_id}).get(focus_id)
     if not focus_records:
         sys.exit(f"{own_fasta}: no records for the focus sample {focus_id}.")
     own = read_table(own_meta)
@@ -188,7 +199,7 @@ def build_all(gisaid_meta, cleavage_csv, gisaid_fasta, own_fasta, own_meta, focu
     with open(os.path.join(outdir, "dataset_report.txt"), "w") as fh:
         fh.write(f"Focus sample: {focus_id} "
                  f"(cleavage pathotype: {focus_meta['PATHOGENICITY'] or 'none'}, "
-                 f"{len(focus_records) // 2} segments)\n")
+                 f"{sum(1 for r in focus_records if r.startswith('>'))} segments)\n")
         fh.write(f"Classified: LPAI {len(set(groups['LPAI']))}, "
                  f"clade {HPAI_CLADE} {len(set(hpai_ids))}, "
                  f"UNKNOWN {len(set(groups['UNKNOWN']))}\n")

@@ -9,7 +9,7 @@ import pandas
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
 
-from build_phylo_datasets import build_all, classify, read_calls  # noqa: E402
+from build_phylo_datasets import build_all, classify, own_record_id, read_calls  # noqa: E402
 
 META_HEADER = ("ID,DATE,LOCATION,COUNTRY,HOST,SUBTYPE,PATHOGENICITY,CLADE,GENOTYPE,"
                "AGE GROUP,SEX,ORIGINATING_LAB")
@@ -245,6 +245,92 @@ class TestBuildWithOverlap(unittest.TestCase):
     def test_combined_counts_it_once(self):
         self.assertEqual(self.counts["combined"]["context"], 8)
         self.assertEqual(self.counts["overlap"], 1)
+
+class TestOwnRecordId(unittest.TestCase):
+    """Our own headers put the segment after the sample ID, but the ID may itself contain '_'."""
+
+    def test_the_segment_suffix_is_cut_off(self):
+        self.assertEqual(own_record_id("25CR6244_HA_H5N3_Avian_A/Mallard/NL/2018", "25CR6244"),
+                         "25CR6244")
+
+    def test_a_sample_id_containing_an_underscore_is_kept_whole(self):
+        self.assertEqual(own_record_id("25CR_6244_HA_H5N3_Avian_A/Mallard/NL/2018", "25CR_6244"),
+                         "25CR_6244")
+
+    def test_a_different_sample_still_splits_at_the_first_underscore(self):
+        self.assertEqual(own_record_id("25CR9999_HA_H5N3", "25CR_6244"), "25CR9999")
+
+    def test_without_a_known_id_it_splits_at_the_first_underscore(self):
+        self.assertEqual(own_record_id("25CR6244_HA_H5N3"), "25CR6244")
+
+
+class TestFocusWithUnderscoreInItsId(unittest.TestCase):
+    """A focus sample whose ID contains '_' must still be found in its own FASTA."""
+
+    focus = "25CR_6244"
+
+    def test_the_focus_is_found_and_keeps_every_segment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            paths = list(write_fixture(tmp, CONTEXT))
+            own_fasta = tmp / "own_underscore.fasta"
+            with open(own_fasta, "w") as fh:
+                for seg in FOCUS_SEGMENTS:
+                    fh.write(f">{self.focus}_{seg}_H5N3_Avian_A/Mallard/NL/OM_17/2018\nACGT\n")
+            own_meta = tmp / "own_meta_underscore.csv"
+            own_meta.write_text(f"ID, DATE, LOCATION\n{self.focus}, 2025-11-26, Barcelona\n")
+            paths[3], paths[4] = own_fasta, own_meta
+            outdir = tmp / "out_underscore"
+            counts = build_all(*[str(x) for x in paths], self.focus, str(outdir))
+
+            self.assertEqual(counts["combined"]["total"],
+                             counts["combined"]["context"] + 1)
+            headers = fasta_headers(outdir / "combined.fasta")
+            segs = [h.split("_")[2] for h in headers if h.startswith(f"{self.focus}_")]
+            self.assertEqual(sorted(segs), sorted(FOCUS_SEGMENTS))
+            report = (outdir / "dataset_report.txt").read_text()
+            self.assertIn(f"{len(FOCUS_SEGMENTS)} segments", report)
+
+
+class TestWrappedFocusFasta(unittest.TestCase):
+    """The segment count in the report counts records, not lines: a wrapped FASTA is still 6."""
+
+    def test_wrapped_sequence_lines_do_not_inflate_the_segment_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            paths = list(write_fixture(tmp, CONTEXT))
+            wrapped = tmp / "own_wrapped.fasta"
+            with open(wrapped, "w") as fh:
+                for seg in FOCUS_SEGMENTS:
+                    fh.write(f">{FOCUS}_{seg}_H5N3_Avian_A/Mallard/NL/2018\n")
+                    fh.write("ACGTACGTAC\nGTACGTACGT\nACGT\n")
+            paths[3] = wrapped
+            outdir = tmp / "out_wrapped"
+            build_all(*[str(x) for x in paths], FOCUS, str(outdir))
+            report = (outdir / "dataset_report.txt").read_text()
+        self.assertIn(f"{len(FOCUS_SEGMENTS)} segments", report)
+
+
+class TestBareAccessionInTheMetadata(unittest.TestCase):
+    """GISAID writes the bare number in its export but the prefixed form in the FASTA headers."""
+
+    def test_a_bare_accession_still_finds_its_sequence(self):
+        bare = [(iid.replace("EPI_ISL_", ""), patho, clade) for iid, patho, clade in CONTEXT]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            paths = list(write_fixture(tmp, CONTEXT))
+            meta = tmp / "gisaid_meta_bare.csv"
+            with open(meta, "w") as fh:
+                fh.write(META_HEADER + "\n")
+                for iid, patho, clade in bare:
+                    fh.write(f"{iid},2025-07-01,Malmo,Sweden,Mallard,A / H5N3,{patho},"
+                             f"{clade},,,,Some Lab\n")
+            paths[0] = meta
+            outdir = tmp / "out_bare"
+            counts = build_all(*[str(x) for x in paths], FOCUS, str(outdir))
+        self.assertEqual(counts["no_sequence"], [])
+        self.assertEqual(counts["combined"]["context"], len(CONTEXT) - 1)
+
 
 class TestReadCalls(unittest.TestCase):
     def test_a_bare_accession_in_the_cleavage_table_matches_its_prefixed_form(self):
