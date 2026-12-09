@@ -734,6 +734,30 @@ def validatePhyloParams(Map p) {
  * main.nf before this runs). Only existence and syntax are checked here: the contents of the clock-rate and root-date
  * tables are checked per tree by PhyloAuspice, which reports a bad row as that tree's failure.
  */
+/*
+ * The annotation columns a protocol's panel spec asks for, so --auspiceTraits accepts the ones
+ * PhyloReport will actually write. An unreadable or missing spec yields an empty list: the file is
+ * validated (and the run stopped) elsewhere, and this validator must not fail on its own.
+ */
+def panelSpecColumns(Map p) {
+    try {
+        def spec = file(phyloProtocolResource(p.phyloPanels, 'phylo_panels.tsv', p.protocol))
+        if (!spec.exists()) return []
+        def lines = spec.readLines().findAll { it.trim() && !it.startsWith('#') }
+        if (!lines) return []
+        def header = lines[0].split('\t').collect { it.trim() }
+        def idx = header.indexOf('column')
+        if (idx < 0) return []
+        return lines.drop(1).collect { line ->
+            def cells = line.split('\t').collect { it.trim() }
+            idx < cells.size() ? cells[idx] : ''
+        }.findAll { it && !it.startsWith('@') }.unique()
+    }
+    catch (Exception e) {
+        return []
+    }
+}
+
 def validateAuspiceParams(Map p) {
     def errors = []
     if (!isPhyloFlag(p.auspice)) return errors
@@ -750,8 +774,14 @@ def validateAuspiceParams(Map p) {
     if (!(p.auspiceMinDatedTips.toString() ==~ /^\d+$/)) {
         errors << "--auspiceMinDatedTips must be a non-negative integer (got '${p.auspiceMinDatedTips}')."
     }
-    // keep in sync with FIELDS in modules/phylogeny/PhyloAuspice.nf (the categorical columns of its meta.tsv)
-    def trait_columns = ['region', 'country', 'division', 'location', 'subclade', 'cluster', 'season', 'age_group', 'sex']
+    // keep in sync with FIELDS in modules/phylogeny/PhyloAuspice.nf (the categorical columns of its
+    // meta.tsv): the geography columns, the fixed annotations, and whatever else the protocol's panel
+    // spec asks for. PhyloReport copies those extra columns through to annotations.tsv and PhyloAuspice
+    // builds ANN_FIELDS from that header, so under AVIAN pathotype, clade, genotype and host are real
+    // columns and a user may name them here; reading the spec keeps this list from going stale.
+    def trait_columns = ['region', 'country', 'division', 'location',
+                         'subclade', 'cluster', 'source_group', 'period', 'season', 'age_group', 'sex']
+    trait_columns += panelSpecColumns(p).findAll { c -> !(c in trait_columns) }
     def traits = auspiceTraitList(p.auspiceTraits)
     def bad_traits = traits == null ? [] : traits.findAll { t -> !(t in trait_columns) }
     if (traits == null) {

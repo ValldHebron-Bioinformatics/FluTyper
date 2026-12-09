@@ -1098,4 +1098,123 @@ nextflow_function {
         }
     }
 
+    test("panelSpecColumns: the AVIAN panel spec contributes its own annotation columns") {
+        function "panelSpecColumns"
+        when {
+            function {
+                """
+                input[0] = [
+                    protocol: "AVIAN",
+                    phyloPanels: "${projectDir}/RESOURCES/phylo_panels.tsv"
+                ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            // phyloProtocolResource swaps in phylo_panels_avian.tsv for the AVIAN protocol
+            assert function.result.containsAll(["pathotype", "clade", "genotype", "host"])
+            assert !function.result.any { it.startsWith("@") }   // @aa_positions is not a column
+        }
+    }
+
+    test("panelSpecColumns: a missing spec yields an empty list rather than failing the validator") {
+        function "panelSpecColumns"
+        when {
+            function {
+                """
+                input[0] = [
+                    protocol: "AVIAN",
+                    phyloPanels: "${projectDir}/RESOURCES/no_such_panels.tsv"
+                ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == []
+        }
+    }
+
+    test("validateAuspiceParams: --auspiceTraits pathotype is accepted under AVIAN and a bogus column is not") {
+        function "validateAuspiceParams"
+        when {
+            function {
+                """
+                input[0] = [
+                    protocol: "AVIAN",
+                    phyloPanels: "${projectDir}/RESOURCES/phylo_panels.tsv",
+                    auspice: true,
+                    auspiceConfig: "${projectDir}/RESOURCES/auspice_config.json",
+                    auspiceClockRates: "${projectDir}/RESOURCES/auspice_clock_rates.tsv",
+                    auspiceRootDates: null,
+                    auspiceLatLongs: null,
+                    auspiceMinDatedTips: 2,
+                    auspiceTraits: "pathotype,clade,host,country",
+                    auspiceCondaEnv: null,
+                    auspiceContinent: "EU"
+                ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert !function.result.any { it.contains("--auspiceTraits") } : function.result
+        }
+    }
+
+    test("validateAuspiceParams: a column no panel asks for is still rejected") {
+        function "validateAuspiceParams"
+        when {
+            function {
+                """
+                input[0] = [
+                    protocol: "AVIAN",
+                    phyloPanels: "${projectDir}/RESOURCES/phylo_panels.tsv",
+                    auspice: true,
+                    auspiceConfig: "${projectDir}/RESOURCES/auspice_config.json",
+                    auspiceClockRates: "${projectDir}/RESOURCES/auspice_clock_rates.tsv",
+                    auspiceRootDates: null,
+                    auspiceLatLongs: null,
+                    auspiceMinDatedTips: 2,
+                    auspiceTraits: "pathotype,not_a_column",
+                    auspiceCondaEnv: null,
+                    auspiceContinent: "EU"
+                ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result.any { it.contains("unknown column(s) not_a_column") } : function.result
+        }
+    }
+
+    test("validateAuspiceParams: pathotype is NOT a column under HUMAN, whose panel spec has no such panel") {
+        function "validateAuspiceParams"
+        when {
+            function {
+                """
+                input[0] = [
+                    protocol: "HUMAN",
+                    phyloPanels: "${projectDir}/RESOURCES/phylo_panels.tsv",
+                    auspice: true,
+                    auspiceConfig: "${projectDir}/RESOURCES/auspice_config.json",
+                    auspiceClockRates: "${projectDir}/RESOURCES/auspice_clock_rates.tsv",
+                    auspiceRootDates: null,
+                    auspiceLatLongs: null,
+                    auspiceMinDatedTips: 2,
+                    auspiceTraits: "pathotype",
+                    auspiceCondaEnv: null,
+                    auspiceContinent: "EU"
+                ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result.any { it.contains("unknown column(s) pathotype") } : function.result
+        }
+    }
+
 }
