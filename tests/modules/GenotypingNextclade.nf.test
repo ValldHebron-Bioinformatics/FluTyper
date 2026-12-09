@@ -48,4 +48,27 @@ nextflow_process {
             assert geninContent.contains("EA-2020-C")
         }
     }
+
+    test("Should give Genin2 one record per segment when the sample id contains underscores") {
+
+        when {
+            process {
+                """
+                def sampleId = "EPI_ISL_19135815"
+                def haFasta = file("${projectDir}/tests/data/EPI_ISL_19135815/segments/EPI_ISL_19135815_HA.fasta")
+                def baseDatasetDir = file("${projectDir}/tests/data/resources/H5/nextclade_H5_dataset")
+                def sampleDir = file("${projectDir}/tests/data/EPI_ISL_19135815")
+                input[0] = [ sampleId, haFasta, "H5", "N1", "HPAI", baseDatasetDir, sampleDir ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // Cutting the header at the 2nd "_" named all segments "EPI_ISL" and Genin2 returned a header-only table
+            def genin_tsv = path(process.out.genin[0][1])
+            assert genin_tsv.exists()
+            assert genin_tsv.text.contains("EA-2020-C")
+        }
+    }
 }

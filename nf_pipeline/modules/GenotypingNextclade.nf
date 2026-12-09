@@ -51,12 +51,19 @@ process GenotypingNextclade {
         if [ -s "${sample_dir}/${sample_id}.fasta" ]; then
             # Adapt the header for genin2 input (replace '|' with '_' and keep only the first two fields)
             # Written to this task's own directory, not into the staged sample_dir that belongs to OrganizeBySample
-            cat "${sample_dir}/${sample_id}.fasta" | tr "|" "_" | cut -d "_" -f1,2 > "./${sample_id}_genin_input.fasta"
-            
+            # Name every record <sample_id>_<SEGMENT>. The sample id is removed from the header before the
+            # segment is read, so ids that contain underscores (EPI_ISL_20451168|HA|...) keep their full
+            # id; cutting on "_" returned "EPI_ISL" for all eight segments and Genin2 gave an empty table.
+            awk -v id="${sample_id}" '/^>/ { h = substr(\$0, 2); if (index(h, id) == 1) h = substr(h, length(id) + 1); sub(/^[|_]/, "", h); split(h, a, /[|_ ]/); print ">" id "_" a[1]; next } { print }' \\
+                "${sample_dir}/${sample_id}.fasta" > "./${sample_id}_genin_input.fasta"
+
             genin2 -o "genin_results_${sample_id}.tsv" "./${sample_id}_genin_input.fasta"
-            
+
             if [ ! -f "genin_results_${sample_id}.tsv" ]; then
                 echo "GenotypingNextclade: Genin2 failed to produce output for ${sample_id}" >> GNerrors.log
+            elif [ "\$(wc -l < "genin_results_${sample_id}.tsv")" -lt 2 ]; then
+                # A header-only table is not a result: say so instead of reporting '-' as the genotype
+                echo "GenotypingNextclade: Genin2 returned no genotype row for ${sample_id}" >> GNerrors.log
             fi
         else
             echo "GenotypingNextclade: Input FASTA file not found or empty for ${sample_id}" >> GNerrors.log
