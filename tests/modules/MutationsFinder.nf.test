@@ -56,4 +56,28 @@ nextflow_process {
             assert ha1Text.contains('19135815,H5N1(HPAI),HA1,H5,134,134,A,A,134A,Marker,Yes,391,No,Increased viral replication in mice lungs | Increased virus thermostability,H9N2,"Zhang J. et al., 2023"')
         }
     }
+
+    test("Should read the protein name from the file when the sample id contains underscores") {
+
+        when {
+            process {
+                """
+                def sampleId = "EPI_ISL_19135815"
+                def protDir = file("\${projectDir}/tests/data/EPI_ISL_19135815/aligned_PROT", type: 'dir', checkIfExists: true)
+                def protFiles = protDir.listFiles().findAll { it.name.endsWith(".fasta") }
+
+                input[0] = [ sampleId, protFiles, "H5", "N1", "HPAI" ]
+                input[1] = file("\${projectDir}/protocols/AVIAN/v1/markers/", type: 'dir', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def csvText = path(process.out.results[0][2]).text
+            // A protein read as "ISL" has no marker file and no marker can match
+            assert csvText.contains("EPI_ISL_19135815,H5N1(HPAI),HA1,H5,104,104,M,L,M104L,Substitution,No,,No,,,")
+            assert !csvText.contains(",ISL,")
+        }
+    }
 }
