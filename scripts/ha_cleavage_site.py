@@ -19,6 +19,10 @@ anchor at the start of HA2, an unresolved residue (X) or a gap inside the motif,
 short to hold one, or a P1 that is not basic (which means the junction is not where the
 alignment put it).
 
+Trailing '*' and '-' are trimmed off the end of HA1 before the motif is read, so "a gap inside
+the motif" above means one that survives that trim. See _clean_tail: on the unaligned
+translation this script reads, a trailing gap does not occur.
+
 Usage: ha_cleavage_site.py <results_dir> <out.csv>
        reads <results_dir>/samples/<id>/proteins/<id>_HA1_PROT.fasta (and _HA2_PROT.fasta)
        and writes ID,cleavage_motif,pathotype_cleavage,basic_p1_p5,cleavage_reason
@@ -36,6 +40,20 @@ OUT_COLUMNS = ["ID", "cleavage_motif", "pathotype_cleavage", "basic_p1_p5", "cle
 
 
 def _clean_tail(seq):
+    """Trim the translation stop and any trailing gaps off the end of HA1.
+
+    This reads the *unaligned* translation (see _one), which carries the sample's own residues
+    and no alignment padding: in a screening of 1,390 samples not one motif contained a gap, so
+    the '-' here never fires on that input and is only belt and braces.
+
+    It matters if that ever changes. Were this pointed at the aligned proteins, every HA1 would
+    end in padding, and trimming it would shift the P5-P1 window onto upstream residues and read
+    a motif the sample does not cover - a confident HPAI or LPAI call off the wrong residues, on
+    a notifiable-disease classification. Whoever repoints _one at the aligned branch must decide
+    what to do with that padding first; dropping '-' from the rstrip below is enough to send a
+    trailing gap down the "unreadable residue(s)" path instead, at the cost of turning every
+    padded sample indeterminate.
+    """
     return (seq or "").strip().upper().rstrip("*-")
 
 
@@ -94,6 +112,10 @@ def _read_protein(path):
 
 def _one(sample_dir):
     sid = os.path.basename(sample_dir.rstrip("/"))
+    # Deliberately the unaligned proteins: TranslateToProtein emits these from the sample's own
+    # CDS, while its aligned twins (<id>_<prot>_PROT_aligned.fasta, which this pattern does not
+    # match) are padded against the reference. _clean_tail explains why that distinction decides
+    # whether the cleavage site can be read at all.
     ha1 = glob.glob(os.path.join(sample_dir, "proteins", "*_HA1_PROT.fasta"))
     ha2 = glob.glob(os.path.join(sample_dir, "proteins", "*_HA2_PROT.fasta"))
     out = read_cleavage(_read_protein(ha1[0] if ha1 else ""),
