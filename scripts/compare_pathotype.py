@@ -2,7 +2,7 @@
 """Put the three pathotype sources side by side, isolate by isolate, without merging them.
 
   cleavage_motif        the motif read at the HA1/HA2 junction, e.g. PLREKRRKR/GLF
-  pathotype_cleavage    LPAI / HPAI / indeterminate, read off that motif
+  pathotype_cleavage    LPAI / HPAI / indeterminate / not applicable, read off that motif
                         (scripts/ha_cleavage_site.py). This is the sequence-derived call.
   pathotype_nextclade   the HPAI/LPAI suffix of the NEAREST REFERENCE found by
                         `nextclade sort` (SubtypeDetection). A nearest-neighbour label, not a
@@ -11,7 +11,9 @@
   pathotype_gisaid      whatever the submitting laboratory recorded in the GISAID export.
 
 agreement compares pathotype_cleavage with pathotype_gisaid and is one of:
-agree, disagree, only_cleavage, only_gisaid, neither. 'indeterminate' is not a call.
+agree, disagree, only_cleavage, only_gisaid, neither. Neither 'indeterminate' nor
+'not applicable' (an HA outside the H5/H7 criterion) is a call, so neither can agree or
+disagree with anything.
 
 Usage: compare_pathotype.py <ha_cleavage.csv> <inferred_subtypes.csv> <gisaid_meta.csv> <out.csv>
 """

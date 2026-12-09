@@ -44,8 +44,9 @@ def classify_with_basis(row, cleavage_by_id):
     'cleavage read', 'GISAID field' or 'UNKNOWN'.
 
     The HA cleavage site read wins: it is read off this very sequence, while GISAID's
-    Pathogenicity is whatever the submitter recorded. 'indeterminate' is not a call, so the
-    GISAID field is used for those, and an isolate with neither stays UNKNOWN."""
+    Pathogenicity is whatever the submitter recorded. Neither 'indeterminate' nor
+    'not applicable' (an HA outside the H5/H7 criterion) is a call, so the GISAID field is used
+    for those, and an isolate with neither stays UNKNOWN."""
     call = str(cleavage_by_id.get(_key(row.get("ID", "")), "") or "").strip().upper()
     if call in ("LPAI", "HPAI"):
         return call, "cleavage read"
