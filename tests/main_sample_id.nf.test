@@ -18,6 +18,22 @@ nextflow_function {
         }
     }
 
+    test("a GISAID header whose accession keeps the prefix and carries our segment suffix") {
+        when {
+            function {
+                """
+                input[0] = "EPI_ISL_20298047_NP_H5N1_Avian_A/Chicken/England/113374/2025"
+                """
+            }
+        }
+        then {
+            assert function.success
+            // not "EPI": the EPI_ISL_ prefix contains the very '_' that separates sample from
+            // segment, so the accession is recognised before the rest is split
+            assert function.result == "EPI_ISL_20298047"
+        }
+    }
+
     test("a GISAID header with a bare accession") {
         when {
             function {

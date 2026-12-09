@@ -45,8 +45,12 @@ include {
  */
 def sampleIdFromHeader(header) {
     def first = (header ?: '').toString().tokenize('|')[0] ?: ''
-    if (first ==~ /^EPI_ISL_\d+$/) {
-        return first
+    // The accession form is recognised whether it stands alone (a GISAID header, where '|' follows)
+    // or carries our own '_<segment>' suffix (EPI_ISL_20298047_HA_...), which happens once a GISAID
+    // download has been through the pipeline and comes back as its input.
+    def accession = first =~ /^(EPI_ISL_\d+)(?:_|$)/
+    if (accession) {
+        return accession[0][1]
     }
     return first.tokenize('[_]')[0] ?: ''
 }
