@@ -123,6 +123,20 @@ nextflow_process {
         then {
             assert process.success
             assert process.out.geo_report.size() == 1 : "Geographic report file was not generated"
+
+            // process.success alone only catches the Subtype column going missing (the H_Subtype
+            // extraction raises on it). A CLADE or GENOTYPE regression is silent, because those two
+            // fall back to "Unassigned" when absent, so assert on the values that reach the report.
+            def html = path(process.out.geo_report.get(0)).text
+
+            // Computed: the clade FluTyper called from the sequence, and "-" normalised to Unassigned
+            assert html.contains("2.3.4.4b") : "the computed CLADE is missing from the report"
+            assert html.contains("Unassigned") : "the computed '-' clade/genotype is missing from the report"
+
+            // Metadata-only: these must lose to the computed columns and never reach the report
+            ["EA_nonGsGD", "EA-2024-DI", "Not assigned", "A / H5N1"].each { v ->
+                assert !html.contains(v) : "metadata value '${v}' overrode the pipeline's own column"
+            }
         }
 
     }
