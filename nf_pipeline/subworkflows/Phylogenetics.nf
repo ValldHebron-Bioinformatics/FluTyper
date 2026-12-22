@@ -22,6 +22,8 @@ workflow PHYLOGENETICS {
     nextclade_results    // [sample_id, nextclade csv] from GenotypingNextclade
     datasets             // Nextclade dataset folders from GetDatasets
     metadata             // metadata CSV, or [] when --metadata is not given
+    genotyping_table     // final_genotyping_results.csv: this run's own pathotype/clade/genotype calls. PhyloReport
+                         // uses it to fill those annotation columns when --metadata does not (see its header).
     aa_positions         // resolved --aa-positions/--aa-positions-h1n1 as a list of GENE:POS labels
     subtype              // e.g. "H3N2" or "H1N1pdm09"
     subtype_tag          // GenotypingInfo_ch tag for this subtype, e.g. "H3N2" or "H1N1" (see phyloSubtypeTag())
@@ -269,6 +271,7 @@ workflow PHYLOGENETICS {
         PhyloSubclades.out.subclades,
         PhyloPreflight.out.positions,
         metadata.first(),
+        genotyping_table.first(),
         lab_map,
         panel_spec,
         PhyloPreflight.out.versions,
