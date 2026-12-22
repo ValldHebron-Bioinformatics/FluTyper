@@ -37,4 +37,28 @@ nextflow_process {
             assert querySeq.toUpperCase().endsWith("REKRRKR") : "Query missing termination motif"
         }
     }
+
+    test("Should keep one aligned protein per CDS when the sample id contains underscores") {
+
+        when {
+            process {
+                """
+                def sampleId = "EPI_ISL_19135815"
+                def cdsFiles = file("${projectDir}/tests/data/EPI_ISL_19135815/CDS/*_CDS.fasta")
+                def alignedFiles = file("${projectDir}/tests/data/EPI_ISL_19135815/aligned_CDS/*_CDS_aligned.fasta")
+
+                input[0] = [ sampleId, cdsFiles, alignedFiles ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // The protein name used to be cut at the 2nd "_", i.e. "ISL", collapsing every protein into one file
+            def names = process.out.aligned.get(0)[1].flatten().collect { it.toString().tokenize("/")[-1] }.sort()
+            assert names == ["EPI_ISL_19135815_HA1_PROT_aligned.fasta",
+                             "EPI_ISL_19135815_NP_PROT_aligned.fasta",
+                             "EPI_ISL_19135815_PB1-F2_PROT_aligned.fasta"] : "Got ${names}"
+        }
+    }
 }

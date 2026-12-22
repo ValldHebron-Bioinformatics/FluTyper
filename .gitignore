@@ -4,6 +4,7 @@ __pycache__/
 .nextflow
 .nf-test.log*
 .nf-test/
+.nf-test-*.nf
 work
 docs/ 
 .venv/
@@ -23,3 +24,4 @@ RESULTS/TFM/*
 IDENTITY_STUDY*
 secrets.config
 boxplots/examples/
+.superpowers/

@@ -33,7 +33,10 @@ process TranslateToProtein {
     # Translate the aligned CDS files
     for aligned_cds in ${aligned_cds_files}; do
         if [[ -f "\${aligned_cds}" ]]; then
-            protname=\$(echo "\${aligned_cds}" | cut -d'_' -f2)
+            # Strip the sample id first: ids such as EPI_ISL_20451168 contain underscores, so a plain
+            # cut -d'_' -f2 would return "ISL" for every protein and overwrite one output 13 times
+            protname_tail="\${aligned_cds#${sample_id}_}"
+            protname="\${protname_tail%%_*}"
             output_name="${sample_id}_\${protname}_PROT_aligned.fasta"
             
             seqkit translate "\${aligned_cds}" > "\${output_name}"

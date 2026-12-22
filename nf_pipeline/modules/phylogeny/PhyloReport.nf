@@ -8,7 +8,12 @@ process PhyloReport {
     //     comes from ORIGINATING_LAB, collapsed through --labMap when given (unmapped labs -> Other); the period comes
     //     from DATE binned by --periodBin; season (from ISO week 40, as in the other reports), AGE GROUP and SEX are
     //     added as well. Metadata is never imputed: missing or unparseable values stay NA, a
-    //     year-month date gets a month but no week, and root strains have no metadata.
+    //     year-month date gets a month but no week, and root strains have no metadata. The one
+    //     exception is the annotations this run derives itself - pathotype, clade and genotype,
+    //     read from final_genotyping_results.csv - which fill their columns when --metadata does
+    //     not, so the AVIAN panels do not need the pipeline's own output fed back into its input.
+    //     A value present in --metadata always wins. annotation_sources.tsv records which source
+    //     filled each column.
     //  2. The annotated tree (Koumaty et al. 2026, Fig. 2) with R/ggtree: rectangular ML tree, ultrafast bootstrap
     //     support, scale bar in substitutions per site, cluster labels and one heatmap column per panel. Panels come
     //     from the declarative spec (RESOURCES/phylo_panels.tsv) filtered by availability: a non-required panel whose
@@ -35,6 +40,10 @@ process PhyloReport {
     path(subclades)                             // subclades.tsv (shared: subclade assignment does not depend on the tree)
     path(positions)                             // aa_positions.tsv (shared; positions whose gene has no ancestral_aa/<gene>.fasta in `proteins` are dropped, so a segment tree only shows its own genes)
     path(metadata)                              // metadata CSV, or empty when --metadata is not given
+    path(genotyping)                            // final_genotyping_results.csv, or empty: the run's own pathotype,
+                                                // clade and genotype calls. Fallback source for those annotation
+                                                // columns, so the panels do not depend on the user restating in
+                                                // --metadata what the pipeline has already worked out.
     path(lab_map)                               // --labMap TSV, or empty
     path(panel_spec)                            // phylo_panels.tsv
     path(versions)                              // phylo_tool_versions.json
@@ -138,14 +147,77 @@ if meta_path:
     df = df.drop_duplicates(subset=[id_col], keep="first")
     for _, row in df.iterrows():
         meta[row[id_col]] = row
-lab_present, date_present = LAB_FIELD in meta_columns, DATE_FIELD in meta_columns
+# A user metadata file is not guaranteed to spell its headers in upper case ('Host', 'clade'),
+# so every field this module reads is matched case-insensitively, spaces and '_' alike, and the
+# file's own spelling is what is then indexed.
+def meta_field(field):
+    # The metadata column that holds FIELD, whatever its case, or None if there is none.
+    wanted = field.upper().replace(" ", "_")
+    for c in meta_columns:
+        if str(c).upper().replace(" ", "_") == wanted:
+            return c
+    return None
+
+lab_present, date_present = meta_field(LAB_FIELD) is not None, meta_field(DATE_FIELD) is not None
 
 def meta_value(tip, field):
     row = meta.get(tip)
-    if row is None or field not in row or pd.isna(row[field]):
+    column = meta_field(field)
+    if row is None or column is None or column not in row or pd.isna(row[column]):
         return None
-    value = str(row[field]).strip()
+    value = str(row[column]).strip()
     return value or None
+
+# --- Pipeline-derived annotations -------------------------------------------------------------
+# pathotype, clade and genotype are worked out by this very run (SubtypeDetection -> Nextclade ->
+# Genin2) and land in final_genotyping_results.csv. Reading them here means the AVIAN panels show
+# up without the user having to copy the pipeline's own output back into --metadata; a value given
+# in --metadata still wins, so a curated file can override a call.
+genotyping_path = "${genotyping}".strip()
+# Placeholders the genotyping table uses for "nothing to report": not real values, so they stay NA
+# and the panel's coverage goes down accordingly rather than being padded with meaningless labels.
+GENO_BLANKS = {"", "-", "na", "n/a", "none", "unassigned", "[unassigned]"}
+derived = {}
+if genotyping_path:
+    try:
+        gdf = pd.read_csv(genotyping_path, dtype=str, skipinitialspace=True)
+        gdf.columns = gdf.columns.str.strip()
+        gid = next((c for c in gdf.columns
+                    if str(c).lower().replace("_", "").replace(" ", "") in ("id", "sampleid")), None)
+        if gid is None:
+            print("PhyloReport: INFO genotyping table has no sample ID column; "
+                  "pathotype/clade/genotype fall back to --metadata only.")
+        else:
+            def geno_cell(row, column):
+                if column not in row or pd.isna(row[column]):
+                    return None
+                value = str(row[column]).strip()
+                return None if value.lower() in GENO_BLANKS else value
+
+            for _, row in gdf.drop_duplicates(subset=[gid], keep="first").iterrows():
+                sample = str(row[gid]).strip()
+                if not sample:
+                    continue
+                # Subtype is spelled "H5N1(HPAI)": the pathotype is the parenthesised part.
+                subtype_cell = geno_cell(row, "Subtype") or ""
+                pathotype = subtype_cell.split("(", 1)[1].rstrip(")").strip() if "(" in subtype_cell else ""
+                derived[sample] = {
+                    "PATHOGENICITY": pathotype or None,
+                    "CLADE": geno_cell(row, "Clade"),
+                    "GENOTYPE": geno_cell(row, "Genotype"),
+                }
+    except Exception as exc:                                   # noqa: BLE001 - never fail the report over this
+        print(f"PhyloReport: INFO genotyping table could not be read ({exc}); "
+              "pathotype/clade/genotype fall back to --metadata only.")
+        derived = {}
+
+# Only the fields the pipeline actually derives; 'host' is not one of them and stays metadata-only.
+DERIVED_FIELDS = ("PATHOGENICITY", "CLADE", "GENOTYPE")
+
+def derived_value(tip, field):
+    if field not in DERIVED_FIELDS:
+        return None
+    return (derived.get(tip) or {}).get(field)
 
 # --- Source group ---------------------------------------------------------------------------
 lab_map = {}
@@ -177,11 +249,7 @@ def source_group(tip):
 if not meta_path:
     sources.append(["source_group", LAB_FIELD, "no", "no --metadata provided"])
 elif not lab_present:
-    note = f"metadata has no {LAB_FIELD} column"
-    near = [c for c in meta_columns if c.upper().replace(" ", "_") == LAB_FIELD]
-    if near:
-        note += f" (found '{near[0]}'; the pipeline reads {LAB_FIELD})"
-    sources.append(["source_group", LAB_FIELD, "no", note])
+    sources.append(["source_group", LAB_FIELD, "no", f"metadata has no {LAB_FIELD} column"])
 else:
     if lab_map_path:
         labs = [meta_value(t, LAB_FIELD) for t in tips if t in meta]
@@ -245,19 +313,55 @@ def season(tip):
     return "NA" if pd.isna(date) else season_of(date)
 
 def plain(tip, field):
+    # --metadata first, so a curated file overrides the run's own call; otherwise the pipeline's
+    # own result for the fields it derives; otherwise NA, as before.
     value = meta_value(tip, field)
+    if value is None:
+        value = derived_value(tip, field)
     return "NA" if value is None else value
 
 for column, field in (("season", DATE_FIELD), ("age_group", AGE_FIELD), ("sex", SEX_FIELD)):
     if not meta_path:
         sources.append([column, field, "no", "no --metadata provided"])
-    elif field not in meta_columns:
+    elif meta_field(field) is None:
         sources.append([column, field, "no", f"metadata has no {field} column"])
     else:
         sources.append([column, field, "yes", "season starts in ISO week 40" if column == "season" else "raw values"])
 
 # --- Rows -----------------------------------------------------------------------------------
-BASE = ["id", "tip_type", "subclade", "cluster", "source_group", "period", "season", "age_group", "sex"]
+FIXED = ["id", "tip_type", "subclade", "cluster", "source_group", "period", "season", "age_group", "sex"]
+
+# Any other column the panel spec asks for comes from --metadata, falling back to this run's own
+# genotyping results for the fields the pipeline derives (pathotype, clade, genotype), so a
+# protocol can annotate its own fields (AVIAN also has host, which stays metadata-only) without
+# this module listing them. The metadata field is the column name in upper case, except where the
+# two differ.
+EXTRA_FIELDS = {"pathotype": "PATHOGENICITY"}
+spec_columns = []
+with open("${panel_spec}") as f:
+    for row in csv.DictReader(f, delimiter="\t"):
+        column = (row.get("column") or "").strip()
+        if column and column != "@aa_positions" and column not in FIXED and column not in spec_columns:
+            spec_columns.append(column)
+
+extra = [(c, EXTRA_FIELDS.get(c, c.upper())) for c in spec_columns]
+for column, field in extra:
+    # A derived field is available as soon as this run called it for at least one tip, whether or
+    # not --metadata mentions it; the note says which source actually filled the column.
+    from_meta = bool(meta_path) and meta_field(field) is not None
+    from_run = field in DERIVED_FIELDS and any(v.get(field) for v in derived.values())
+    if from_meta and from_run:
+        sources.append([column, field, "yes", "metadata, falling back to this run's genotyping results"])
+    elif from_meta:
+        sources.append([column, field, "yes", "raw values"])
+    elif from_run:
+        sources.append([column, field, "yes", "this run's genotyping results"])
+    elif not meta_path:
+        sources.append([column, field, "no", "no --metadata provided"])
+    else:
+        sources.append([column, field, "no", f"metadata has no {field} column"])
+
+BASE = FIXED + [c for c, _ in extra]
 rows = []
 for tip in tips:
     tip_type = sub.get(tip, {}).get("source", "sample")
@@ -268,6 +372,7 @@ for tip in tips:
                  season(tip) if is_sample else "NA",
                  plain(tip, AGE_FIELD) if is_sample else "NA",
                  plain(tip, SEX_FIELD) if is_sample else "NA"]
+                + [plain(tip, field) if is_sample else "NA" for _, field in extra]
                 + [aa.get((tip, l), "NA") for l in labels])
 
 if unparsed:
@@ -312,7 +417,9 @@ fig_dpi <- as.numeric("${dpi}")
 min_support_label <- as.numeric("${min_support_label}")
 
 NA_COLOUR <- "#D9D9D9"
-BASE_COLS <- c("id", "tip_type", "subclade", "cluster", "source_group", "period", "season", "age_group", "sex")
+# Everything that is not an amino-acid column (GENE:POS) is a base column, so a protocol's own
+# panel columns need no listing here
+BASE_COLS <- NULL
 # Fixed colour per amino acid letter (Kelly's contrast colours), identical for every position and run
 RESIDUE_COLOURS <- c(A = "#F3C300", C = "#875692", D = "#F38400", E = "#A1CAF1", F = "#BE0032", G = "#C2B280",
     H = "#008856", I = "#E68FAC", K = "#0067A5", L = "#F99379", M = "#604E97", N = "#F6A600", P = "#B3446C",
@@ -326,6 +433,7 @@ read_tsv <- function(path) {
 tree <- read.tree("${tree}")
 support <- read_tsv("${support}")
 ann <- read_tsv("annotations.tsv")
+BASE_COLS <- names(ann)[!grepl(":", names(ann), fixed = TRUE)]
 sources <- read_tsv("annotation_sources.tsv")
 spec <- read_tsv("${panel_spec}")
 aa_cols <- setdiff(names(ann), BASE_COLS)
@@ -504,10 +612,16 @@ while stack:
     for child in reversed(clade.clades):
         stack.append((child, i))
 
-BASE = ["id", "tip_type", "subclade", "cluster", "source_group", "period", "season", "age_group", "sex"]
-LABELS = {"subclade": "Subclade", "cluster": "Cluster", "source_group": "Source", "period": "Period",
-          "season": "Season", "age_group": "Age group", "sex": "Sex"}
-aa_cols = [c for c in (next(iter(ann.values())).keys() if ann else []) if c not in BASE]
+# Base columns and their labels come from annotations.tsv itself: an amino-acid column is the
+# one with a colon in its name, and any other column is annotated for this protocol.
+PRETTY = {"subclade": "Subclade", "cluster": "Cluster", "source_group": "Source", "period": "Period",
+          "season": "Season", "age_group": "Age group", "sex": "Sex", "pathotype": "Pathotype",
+          "clade": "Clade", "genotype": "Genotype", "host": "Host"}
+ann_columns = list(next(iter(ann.values())).keys()) if ann else []
+BASE = [c for c in ann_columns if ":" not in c]
+LABELS = {c: PRETTY.get(c, c.replace("_", " ").capitalize())
+          for c in BASE if c not in ("id", "tip_type")}
+aa_cols = [c for c in ann_columns if c not in BASE]
 
 hover, filt = {}, {}
 for tip, r in ann.items():
