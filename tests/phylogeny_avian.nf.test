@@ -74,4 +74,65 @@ nextflow_pipeline {
         }
     }
 
+    test("AVIAN H5: pathotype, clade and genotype come from the run when --metadata omits them") {
+
+        // A surveillance lab supplies what it actually has - ID, DATE, LOCATION - not a
+        // restatement of the calls FluTyper is about to make. The pathotype/clade/genotype
+        // panels still have to be drawn, filled from this run's own final_genotyping_results.csv.
+        // Before that fallback existed all three were silently skipped for "metadata has no
+        // <FIELD> column", and the figure that sells the module came out with subclade and
+        // period only. avianmetadata.csv carries those columns, so only a minimal metadata
+        // file catches this.
+
+        when {
+            params {
+                protocol = "AVIAN"
+                protocols = [
+                    AVIAN: [
+                        directory: "${projectDir}/protocols/AVIAN",
+                        resources: "${projectDir}/protocols/AVIAN/v1"
+                    ]
+                ]
+                inputFasta = "${projectDir}/tests/data/AVIAN_phylo.fasta"
+                outDir = "tests/results/phylo_avian_derived"
+                metadata = "${projectDir}/tests/data/avianmetadata_minimal.csv"
+                phylogenetics = true
+                auspice = false
+                phyloSubtype = "H5"
+                phyloWholeGenome = false
+                phyloSegmentTrees = "HA"
+                bootstrap = 0
+                width = 6
+                height = 5
+                dpi = 72
+            }
+        }
+
+        then {
+            assert workflow.success
+
+            def outputDir = path("$baseDir/tests/results/phylo_avian_derived")
+            // phylo.log is what the module publishes; panels_status.tsv and annotation_sources.tsv
+            // stay in work/, so the per-column provenance is asserted in the PhyloReport unit test.
+            def haLog = outputDir.resolve("phylogeny/H5/HA/phylo.log").text
+            def rendered = haLog.readLines().find { it.startsWith("PhyloReport: rendered panels:") }
+            assert rendered != null : haLog
+
+            // pathotype and clade are called for every sample in this fixture, so both panels are
+            // drawn from the run alone. Without the fallback the line read
+            // "subclade | period | HA1:160" and this is the assertion that would fail.
+            ["pathotype", "clade"].each { p ->
+                assert rendered.contains(p) : "panel '${p}' was not rendered from the run: ${rendered}"
+            }
+
+            // Genin2 returns '[unassigned]' for every sample of this fixture, and 'host' is not
+            // something the pipeline derives at all. Both panels must therefore stay skipped: the
+            // fallback fills columns from real calls only, it never invents a value to fill a panel.
+            ["genotype", "host"].each { p ->
+                assert !rendered.contains(p) : "panel '${p}' has no real values and must not be rendered: ${rendered}"
+                assert haLog.contains("INFO panel '${p}' omitted") : "no skip note for '${p}':\n${haLog}"
+            }
+        }
+    }
+
 }

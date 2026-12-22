@@ -26,20 +26,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -87,20 +88,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab_mixedcase.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -157,20 +159,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_nolab.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -218,20 +221,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab_partial.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.7
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.7
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -270,20 +274,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab_partial.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.6
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.6
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -320,20 +325,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions_empty.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -380,20 +386,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = []
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -442,20 +449,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
-                input[4] = file("${projectDir}/tests/data/phylo/lab_map.tsv", checkIfExists: true)
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = file("${projectDir}/tests/data/phylo/lab_map.tsv", checkIfExists: true)
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -499,20 +507,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "week"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "week"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -550,20 +559,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab_partial.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "week"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "week"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -601,23 +611,24 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [
                     file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true),
                     file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
                 ]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -679,20 +690,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -727,7 +739,7 @@ nextflow_process {
             assert payload.hover["01816372"].contains("01816372")
             assert payload.panels.any { it.name == "subclade" }
 
-            // --minSupportLabel 70 (input[16]): node_support.tsv keeps every value unfiltered in the payload (only
+            // --minSupportLabel 70 (input[17]): node_support.tsv keeps every value unfiltered in the payload (only
             // the drawn labels are filtered, client-side); NODE_0000007 (62) is below the threshold, NODE_0000003
             // (100) is at/above it, and the threshold itself is embedded so the browser can filter consistently
             assert payload.minSupportLabel == 70
@@ -763,20 +775,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 0
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 0
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -817,20 +830,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions_ha_na.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -873,20 +887,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -952,20 +967,21 @@ nextflow_process {
                 input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
                 input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
                 input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
-                input[4] = []
-                input[5] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
-                input[6] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
-                input[7] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
-                input[8] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
-                input[9] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
-                input[10] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
-                input[11] = "month"
-                input[12] = 0.8
-                input[13] = 6
-                input[14] = 5
-                input[15] = 72
-                input[16] = 70
-                input[17] = groovy.json.JsonOutput.toJson([
+                input[4] = []                      // genotyping table: not used by the HUMAN panel spec
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
                     pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
                     parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
                                  phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
@@ -1026,6 +1042,112 @@ nextflow_process {
                 def ntIds = path(b[4]).text.readLines().findAll { it.startsWith(">") }.collect { it.substring(1).trim() } as Set
                 internalNodes.each { n -> assert ntIds.contains(n) : "${id}: internal node ${n} missing from the bundled ancestral_nt.fasta" }
             }
+        }
+    }
+
+    test("Should fill pathotype, clade and genotype from the run's own genotyping table") {
+
+        // The AVIAN panel spec asks for pathotype, clade, genotype and host. The first three are
+        // worked out by the run itself and land in final_genotyping_results.csv; only host is
+        // genuinely metadata-only. metadata_lab.csv has none of the four, so every column here is
+        // either filled from the genotyping table or correctly left out - exactly the situation of
+        // a lab that supplies ID, DATE and LOCATION and nothing else.
+
+        when {
+            process {
+                """
+                input[0] = tuple(
+                    "H5", "HA",
+                    file("${projectDir}/tests/data/phylo/phylo_tree.nwk", checkIfExists: true),
+                    file("${projectDir}/tests/data/phylo/node_support.tsv", checkIfExists: true),
+                    file("${projectDir}/tests/data/phylo/clusters.tsv", checkIfExists: true),
+                    file("${projectDir}/tests/data/phylo/ancestral_aa", checkIfExists: true),
+                    file("${projectDir}/tests/data/phylo/phylo_segments.tsv", checkIfExists: true),
+                    file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true),
+                    file("${projectDir}/tests/data/phylo/ancestral_nt.fasta", checkIfExists: true),
+                    file("${projectDir}/tests/data/phylo/gene_map.tsv", checkIfExists: true)
+                )
+                input[1] = file("${projectDir}/tests/data/phylo/subclades.tsv", checkIfExists: true)
+                input[2] = file("${projectDir}/tests/data/phylo/aa_positions.tsv", checkIfExists: true)
+                input[3] = file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true)
+                input[4] = file("${projectDir}/tests/data/phylo/final_genotyping_results.csv", checkIfExists: true)
+                input[5] = []
+                input[6] = file("${projectDir}/RESOURCES/phylo_panels_avian.tsv", checkIfExists: true)
+                input[7] = file("${projectDir}/tests/data/phylo/phylo_tool_versions.json", checkIfExists: true)
+                input[8] = file("${projectDir}/tests/data/phylo/phylo_coverage_qc.tsv", checkIfExists: true)
+                input[9] = file("${projectDir}/tests/data/phylo/reference_segments.tsv", checkIfExists: true)
+                input[10] = file("${projectDir}/tests/data/phylo/root_strains.tsv", checkIfExists: true)
+                input[11] = [file("${projectDir}/tests/data/phylo/phylo_alignment.fasta", checkIfExists: true)]
+                input[12] = "month"
+                input[13] = 0.8
+                input[14] = 6
+                input[15] = 5
+                input[16] = 72
+                input[17] = 70
+                input[18] = groovy.json.JsonOutput.toJson([
+                    pipeline_version: "1.1.0", started: "2024-01-01T00:00:00Z",
+                    parameters: [phyloMinCoverage: "0.95", model: "GTR+G4", bootstrap: "1000", seed: "12345",
+                                 phyloOutgroup: "A/Darwin/6/2021", clusterThreshold: "0.005"]
+                ]).bytes.encodeBase64().toString()
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            // Provenance is recorded, so a reader of the outputs can tell a curated metadata
+            // value from a call this run made.
+            def sources = path(process.out.sources.get(0)[1]).text
+            ["pathotype", "clade", "genotype"].each { c ->
+                def row = sources.readLines().find { it.startsWith("${c}\t") }
+                assert row != null : "column '${c}' missing from annotation_sources.tsv:\n${sources}"
+                assert row.contains("this run's genotyping results") : "'${c}' not credited to the run: ${row}"
+            }
+            // host is not derived: it stays unavailable rather than being invented
+            def hostRow = sources.readLines().find { it.startsWith("host\t") }
+            assert hostRow != null && hostRow.contains("\tno\t") : "host should be unavailable: ${hostRow}"
+
+            // The values reach annotations.tsv, and the blank markers the genotyping table uses
+            // ('-', 'unassigned', '[unassigned]') become NA instead of being shown as labels.
+            def ann = path(process.out.annotations.get(0)[1]).text.readLines()
+            def header = ann[0].split("\t").toList()
+            def byId = ann.drop(1).collect { it.split("\t", -1) }.collectEntries { r -> [(r[header.indexOf("id")]): r] }
+            def col = { String name, String id ->
+                assert byId[id] != null : "${id} is not a tip of the test tree; tips: ${byId.keySet()}"
+                byId[id][header.indexOf(name)]
+            }
+
+            assert col("pathotype", "01816372") == "HPAI"
+            assert col("clade", "01816372") == "2.3.4.4b"
+            assert col("genotype", "01816372") == "EA-2024-DI"
+
+            // 198353883 is genotyped '[unassigned]': a placeholder, not a genotype
+            assert col("genotype", "198353883") == "NA" : "'[unassigned]' must not be shown as a genotype"
+            assert col("clade", "198353883") == "2.3.4.4b" : "its clade is a real call and must survive"
+
+            // Root strains never take sample annotations
+            assert col("pathotype", "REF_A_Darwin_6_2021") == "NA"
+
+            def panels = path(process.out.panels.get(0)[1]).text.readLines()
+            def panelRow = { String name -> panels.find { it.startsWith("${name}\t") } }
+
+            // pathotype and clade are called for every tip, so both panels are drawn
+            ["pathotype", "clade"].each { p ->
+                def row = panelRow(p)
+                assert row != null && row.split("\t")[2] == "rendered" : "panel '${p}' not rendered: ${row}"
+            }
+
+            // genotype is a real call for 2 of 3 tips: below --minPanelCoverage 0.8, so it is
+            // skipped for coverage - not for "metadata has no GENOTYPE column", which is what
+            // the module reported before it could see the run's own results at all.
+            def genoRow = panelRow("genotype")
+            assert genoRow != null && genoRow.split("\t")[2] == "skipped" : genoRow
+            assert genoRow.contains("minPanelCoverage") : "genotype should be skipped for coverage: ${genoRow}"
+            assert !genoRow.contains("metadata has no") : "genotype must no longer look metadata-only: ${genoRow}"
+
+            def hostPanel = panelRow("host")
+            assert hostPanel != null && hostPanel.split("\t")[2] == "skipped" : "host panel: ${hostPanel}"
         }
     }
 

@@ -1,0 +1,5 @@
+SampleID,Subtype,Dataset,Dataset Version,Clade,Genin Version,Genotype,Sub-genotype,Notes,Season,LOCATION
+01816372,H5N1(HPAI),nextclade_H5_dataset,2026-01-01T00:00:00Z,2.3.4.4b,2.1.6,EA-2024-DI,DI.2,,Season 2024-2025,Barcelona
+01818936,H5N1(HPAI),nextclade_H5_dataset,2026-01-01T00:00:00Z,2.3.4.4b,2.1.6,EA-2024-EE,,,Season 2024-2025,Barcelona
+198353883,H5N1(HPAI),nextclade_H5_dataset,2026-01-01T00:00:00Z,2.3.4.4b,2.1.6,[unassigned],,Genotype: insufficient data,Season 2024-2025,Girona
+01816747,H5N2(LPAI),nextclade_H5_dataset,2026-01-01T00:00:00Z,unassigned,-,-,-,-,Season 2024-2025,Lleida

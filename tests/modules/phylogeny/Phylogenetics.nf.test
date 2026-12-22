@@ -62,14 +62,15 @@ nextflow_workflow {
                 )
                 input[3] = Channel.of(file("${projectDir}/protocols/HUMAN/v2/resources/H3/nextclade_H3_dataset", checkIfExists: true))
                 input[4] = Channel.of(file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true))
-                input[5] = ["HA1:62", "HA1:145", "HA1:239"]
-                input[6] = "H3N2"
+                input[5] = Channel.of([])     // genotyping table: not used by the HUMAN panel spec
+                input[6] = ["HA1:62", "HA1:145", "HA1:239"]
                 input[7] = "H3N2"
-                input[8] = "A/Darwin/6/2021"
-                input[9] = "A/Massachusetts/18/2022"
-                input[10] = "A/Darwin/6/2021,A/Massachusetts/18/2022,A/Croatia/10136RV/2023,A/Singapore/GP20238/2024,A/Sydney/1359/2024"
-                input[11] = "A/Darwin/6/2021"
-                input[12] = Channel.empty()   // auspice_geography: --auspice is off
+                input[8] = "H3N2"
+                input[9] = "A/Darwin/6/2021"
+                input[10] = "A/Massachusetts/18/2022"
+                input[11] = "A/Darwin/6/2021,A/Massachusetts/18/2022,A/Croatia/10136RV/2023,A/Singapore/GP20238/2024,A/Sydney/1359/2024"
+                input[12] = "A/Darwin/6/2021"
+                input[13] = Channel.empty()   // auspice_geography: --auspice is off
                 """
             }
         }
@@ -172,14 +173,15 @@ nextflow_workflow {
                 )
                 input[3] = Channel.of(file("${projectDir}/protocols/HUMAN/v2/resources/H3/nextclade_H3_dataset", checkIfExists: true))
                 input[4] = Channel.of(file("${projectDir}/tests/data/phylo/metadata_lab.csv", checkIfExists: true))
-                input[5] = ["HA1:62", "HA1:145", "HA1:239"]
-                input[6] = "H3N2"
+                input[5] = Channel.of([])     // genotyping table: not used by the HUMAN panel spec
+                input[6] = ["HA1:62", "HA1:145", "HA1:239"]
                 input[7] = "H3N2"
-                input[8] = "A/Darwin/6/2021"
-                input[9] = "A/Massachusetts/18/2022"
-                input[10] = "A/Darwin/6/2021,A/Massachusetts/18/2022,A/Croatia/10136RV/2023,A/Singapore/GP20238/2024,A/Sydney/1359/2024"
-                input[11] = "A/Darwin/6/2021"
-                input[12] = Channel.empty()   // auspice_geography: --auspice is off
+                input[8] = "H3N2"
+                input[9] = "A/Darwin/6/2021"
+                input[10] = "A/Massachusetts/18/2022"
+                input[11] = "A/Darwin/6/2021,A/Massachusetts/18/2022,A/Croatia/10136RV/2023,A/Singapore/GP20238/2024,A/Sydney/1359/2024"
+                input[12] = "A/Darwin/6/2021"
+                input[13] = Channel.empty()   // auspice_geography: --auspice is off
                 """
             }
         }
